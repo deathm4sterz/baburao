@@ -1,6 +1,7 @@
 """Stand-ins for the parts of Discord that the bot's screens and commands touch."""
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from types import SimpleNamespace
@@ -318,9 +319,14 @@ class FakeBot:
         self.app_emojis: list[Any] = []  # the application's own emojis
         self.emoji_fetches = 0
         self.emojis_fail = False
+        self.ready = asyncio.Event()  # cleared for a bot that has not connected to Discord yet
+        self.ready.set()
 
     def add_cog(self, cog: Any) -> None:
         self.cogs[type(cog).__name__] = cog
+
+    async def wait_until_ready(self) -> None:
+        await self.ready.wait()
 
     def get_guild(self, guild_id: int) -> FakeGuild | None:
         return next((guild for guild in self.guilds if guild.id == guild_id), None)

@@ -77,7 +77,7 @@ def setup(bot: discord.Bot) -> None:
 - Call `defer_screen()` before a slow step such as a game API call.
 - The bot never pings: `allowed_mentions` is empty by default. Keep it that way.
 - Names that come from a game API go through `safe_text` (`games/text.py`) before they reach a message.
-- Scheduled work lives in `cogs/jobs.py`. A job body catches its own exceptions, because a `tasks.loop` stops for good when its coroutine raises.
+- Scheduled work lives in `cogs/jobs.py`. A job body catches its own exceptions, because a `tasks.loop` stops for good when its coroutine raises. Every schedule waits for `bot.wait_until_ready()` first: the cog is loaded before the login, and until then the bot knows no channel.
 - Module-level loggers: `logger = logging.getLogger(__name__)`
 
 ## Testing Requirements

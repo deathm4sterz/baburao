@@ -29,6 +29,16 @@ class Jobs(discord.Cog):
             tasks.loop(time=DAILY_AT)(self.daily),
             tasks.loop(seconds=FEED_CHECK_SECONDS)(self.watch_feeds),
         )
+        for loop in self._loops:
+            loop.before_loop(self.until_connected)
+
+    async def until_connected(self) -> None:
+        """Hold every schedule back until the bot is in Discord.
+
+        This cog is loaded before the bot logs in. Until Discord has sent the servers the bot knows no
+        channel, so a match that the feed reports in that time could not be posted.
+        """
+        await self.bot.wait_until_ready()
 
     def start(self) -> None:
         for loop in self._loops:

@@ -154,3 +154,33 @@ async def test_setup_starts_the_schedules_and_unloading_stops_them(services: Ser
     await asyncio.sleep(0)
     await asyncio.sleep(0)
     assert not any(loop.is_running() for loop in cog._loops)
+
+
+async def test_schedules_wait_until_the_bot_is_connected(
+    services: Services, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The cog is loaded before the login. A job that ran then would find no channel to post in."""
+    checked = asyncio.Event()
+
+    async def tick() -> None:
+        checked.set()
+
+    monkeypatch.setattr(services.feeds, "tick", tick)
+    bot = FakeBot()
+    bot.ready.clear()
+    bot.services = services
+
+    jobs.setup(bot)
+    cog = bot.cogs["Jobs"]
+    try:
+        for _ in range(10):
+            await asyncio.sleep(0)
+        assert not checked.is_set()
+        assert all(loop.is_running() for loop in cog._loops)
+
+        bot.ready.set()
+        await asyncio.wait_for(checked.wait(), timeout=5)
+    finally:
+        cog.cog_unload()
+        await asyncio.sleep(0)
+        await asyncio.sleep(0)

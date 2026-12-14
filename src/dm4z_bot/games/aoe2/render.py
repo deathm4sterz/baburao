@@ -160,6 +160,10 @@ def _civ_line(player: MatchPlayer, context: MatchRenderContext) -> str:
     detail: Aoe2MatchPlayer = player.detail
     civ_name = detail.civ_name or "Unknown"
     link = f"[{safe_text(civ_name)}]({TECH_TREE_URL.format(civ_name=quote(civ_name))})"
+    # Note: Visit `https://discord.com/developers/applications/<hash>/emojis,
+    #       and using the "Upload Emoji" option,
+    #       ensure all necessary CIV PNGs present as "aoe2_civ_<civ-name>.
+    #       One source of the PNGs is `<path-to-Steam-install>\steamapps\common\AoE2DE\widgetui\textures\menu\civs\<*.png>`
     emoji = context.emojis.get(f"aoe2_civ_{detail.civ}")
     return f"{emoji} {link}" if emoji else link
 
